@@ -110,15 +110,17 @@ function textoSobre(hex) {
   return lum > 0.6 ? '#17190f' : '#ffffff'
 }
 
-// Stats determinísticas según el nombre (para que cada ficha sea única)
+// Stats de la ficha: fijos y determinísticos según el nombre, así cada
+// miembro queda distinto sin cargar datos. Los valores son inventados por
+// ahora (si hay datos reales, se cambia solo este arreglo).
 function statsDe(nombre) {
   let h = 0
   for (const c of nombre) h = (h * 31 + c.charCodeAt(0)) % 100000
-  const rango = (v, i) => 55 + ((v >> (i * 3)) % 46)
+  const rnd = (i, min, max) => min + ((h >> (i * 5)) % (max - min + 1))
   return [
-    { label: 'Festejo', valor: rango(h, 0) },
-    { label: 'Regalería', valor: rango(h, 1) },
-    { label: 'Amistad', valor: rango(h, 2) },
+    { label: 'Pokémon capturados', valor: rnd(0, 45, 151), max: 151 },
+    { label: 'Torneos', valor: rnd(1, 2, 24), max: 24 },
+    { label: 'Asistencias', valor: rnd(2, 6, 60), max: 60 },
   ]
 }
 
@@ -305,7 +307,11 @@ export default function Pokedex() {
                     <div className="pokedex__stat" key={s.label}>
                       <span>{s.label}</span>
                       <div className="pokedex__barra">
-                        <i style={{ width: `${s.valor}%` }} />
+                        <i
+                          style={{
+                            width: `${Math.round((s.valor / s.max) * 100)}%`,
+                          }}
+                        />
                       </div>
                       <b>{s.valor}</b>
                     </div>

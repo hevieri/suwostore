@@ -8,7 +8,7 @@
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  max-width: 980px;
+  max-width: 640px;
   margin: 18px auto 0;
   padding: 12px 12px 16px;
   border-radius: 28px;
@@ -37,7 +37,7 @@
 
 .pokedex__cabecera .bajada {
   align-self: stretch;
-  max-width: 62ch;
+  max-width: none;
 }
 
 .pokedex__cabecera .ojo {
@@ -499,7 +499,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 2px;
+  padding: 5px 2px;
   border-bottom: 1px dashed rgba(23, 25, 15, 0.22);
 }
 
@@ -521,21 +521,38 @@
 
 .pokedex__stats {
   display: grid;
+  /* Las tres stats en fila: entran en el ancho de la ficha y no
+     empujan el resto hacia abajo */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  margin-top: auto;
 }
 
 .pokedex__stat {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 24px;
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label label'
+    'barra valor';
+  align-items: end;
+  gap: 3px 4px;
+  min-width: 0;
   font-family: ui-monospace, 'Courier New', monospace;
   font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #4b5a41;
+}
+
+.pokedex__stat span {
+  grid-area: label;
+  min-width: 0;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+.pokedex__stat .pokedex__barra {
+  grid-area: barra;
 }
 
 .pokedex__barra {
@@ -555,6 +572,7 @@
 }
 
 .pokedex__stat b {
+  grid-area: valor;
   text-align: right;
   color: #33452a;
 }
@@ -680,7 +698,7 @@
 
 .pokedex__nota {
   width: 100%;
-  max-width: 980px;
+  max-width: 640px;
   margin: 18px auto 0;
   text-align: center;
   font-family: ui-monospace, 'Courier New', monospace;
@@ -745,16 +763,10 @@
 }
 
 @media (min-width: 900px) {
-  /* Cabecera en una sola fila: badge + bajada en una línea */
-  .pokedex__cabecera {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-  }
-
+  /* Cabecera compacta: badge arriba y la bajada en un par de líneas
+     (con el aparato angosto ya no entra en una sola línea) */
   .pokedex__cabecera .ojo {
-    margin-bottom: 0;
+    margin-bottom: 8px;
     flex: 0 0 auto;
   }
 
@@ -763,10 +775,8 @@
     min-width: 0;
     margin-bottom: 0;
     max-width: none;
-    font-size: 0.92rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.9rem;
+    line-height: 1.4;
   }
 
   /* El dispositivo ocupa exactamente el alto restante de la ventana:
@@ -815,19 +825,20 @@
     min-height: 0;
     overflow-y: auto;
     scrollbar-gutter: stable;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: 6px;
+    padding: 8px 12px;
   }
 
   .pokedex__volver {
     display: none;
   }
 
-  /* Altura fija del arte: el resto de la ficha cambia, la caja no */
+  /* El arte absorbe el espacio que sobra en la pantalla: la ficha no
+     deja huecos vacíos y la caja no depende del contenido */
   .pokedex__art {
-    flex: 0 0 auto;
-    height: clamp(96px, 17vh, 164px);
-    min-height: 0;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 96px;
     padding: 6px;
   }
 

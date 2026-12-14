@@ -41,7 +41,18 @@
   ComoFunciona, Cambio`. En `src/` solo quedan `Pokedex` + `pages`.
   (Estaban en git → recuperables con `git checkout e2f82a0 -- <ruta>`.)
 - **`react-router-dom` fuera de `package.json`** (ítem viejo nº8) + `pnpm install` hecho.
-- **`pnpm build` OK** (35 módulos, CSS 18.05 kB, JS 151.55 kB).
+- **`pnpm build` OK** (35 módulos, CSS 16.57 kB, JS 151.62 kB).
+- **Aparato achicado a 640px** (pedido del 14/12): `max-width: 640px` en
+  `.pagina--dex .container`, `.pokedex__disp` y `.pokedex__nota` (antes
+  980px). La cabecera quedó en columna (sin `nowrap`/ellipsis en `.bajada`).
+  Sigue teniendo las **dos partes: tapita + pantalla**.
+- **Stats nuevas de la ficha**: `Pokémon capturados`, `Torneos`,
+  `Asistencias` en **fila (3 columnas)** con barras en **verde**. Valores
+  inventados pero fijos por nombre → `statsDe()` en `Pokedex.jsx`
+  (`{label, valor, max}`; ancho de barra = `valor/max*100`). Cuando haya
+  datos reales se cambia solo ese arreglo.
+  - `.pokedex__art` ahora es `flex: 1 1 auto` (absorbe el espacio que
+    sobra → la ficha no deja huecos vacíos y no crece la caja).
 
 ### Receta de los tests (se pueden re-correr)
 
@@ -78,8 +89,11 @@ viven en `%TEMP%\opencode\`).
 
 ## 3. Sigue pendiente (opcional)
 
-1. **Commitear**: hay mucho sin commitear desde `e2f82a0` (todo el rediseño
-   + esta limpieza). Decime si querés que lo suba.
+1. **Commitear y pushear** los cambios del 14/12 (ancho 640px + stats).
+   El checkpoint previo ya está subido como `286fa17`. Decime si querés
+   que suba esta tanda.
+2. **Cambiar los valores de las stats** por datos reales (cuando los
+   tengas): solo se toca `statsDe()` en `src/components/Pokedex/Pokedex.jsx`.
 
 ---
 

@@ -23,6 +23,10 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* La página entera sigue el ancho del aparato: así la Pokédex
+     queda como el dispositivo real (casi cuadrada) y no como una
+     banda de 980px. */
+  max-width: 640px;
 }
 
 /* Pantallas muy bajas (celular acostado): que se pueda scrollear la página */
