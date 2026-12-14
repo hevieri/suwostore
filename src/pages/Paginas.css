@@ -1,0 +1,44 @@
+/* La Pokédex es toda la página: sin navbar ni footer.
+   La página no hace scroll: todo entra en la ventana y lo que sobra
+   (lista o ficha) scrollea adentro de la pantalla de la Pokédex. */
+
+.pagina--dex {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 12px var(--pad-x) 14px;
+}
+
+.pagina--dex .seccion {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.pagina--dex .container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pantallas muy bajas (celular acostado): que se pueda scrollear la página */
+@media (max-height: 540px) {
+  .pagina--dex {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  /* Como la página es de altura libre, la pantalla necesita una altura
+     propia: si no, la ficha (más chica que la lista) achicaba el aparato
+     al cambiar de vista. Con esto el tamaño queda estable y el contenido
+     que sobre scrollea adentro de la pantalla. */
+  .pokedex__pantalla {
+    height: clamp(300px, 68vh, 560px);
+    flex: 0 0 auto;
+  }
+}
