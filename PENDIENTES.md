@@ -89,9 +89,8 @@ viven en `%TEMP%\opencode\`).
 
 ## 3. Sigue pendiente (opcional)
 
-1. **Commitear y pushear** los cambios del 14/12 (ancho 640px + stats).
-   El checkpoint previo ya está subido como `286fa17`. Decime si querés
-   que suba esta tanda.
+1. ~~Commitear~~ → **hecho**: checkpoint previo `286fa17`, tanda del 14/12
+   (ancho 640px + stats) `798bef4`, ambos en `origin/main`.
 2. **Cambiar los valores de las stats** por datos reales (cuando los
    tengas): solo se toca `statsDe()` en `src/components/Pokedex/Pokedex.jsx`.
 
