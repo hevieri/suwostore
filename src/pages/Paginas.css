@@ -40,9 +40,13 @@
   /* Como la página es de altura libre, la pantalla necesita una altura
      propia: si no, la ficha (más chica que la lista) achicaba el aparato
      al cambiar de vista. Con esto el tamaño queda estable y el contenido
-     que sobre scrollea adentro de la pantalla. */
+     que sobre scrollea adentro de la pantalla.
+     Ojo: el marco va en fila, así que `flex` acá se refiere al ANCHO:
+     tiene que poder encogerse (`1 1 auto`) o el contenido ancho (portada
+     con calendario) desbordaba la ventana. */
   .pokedex__pantalla {
     height: clamp(300px, 68vh, 560px);
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 }

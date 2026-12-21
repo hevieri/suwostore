@@ -158,6 +158,9 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  /* sin esto, la grilla (12 meses / calendario) fijaba un min-content de
+     ~1080px y la pantalla se desbordaba del aparato en ventanas bajas */
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   /* una sola fila que llena la pantalla: si el contenido es más alto,
@@ -187,6 +190,12 @@
 
 /* ---------- panel: lista / calendario ---------- */
 
+/* La portada (botón HOY) ocupa TODA la pantalla: la lista queda oculta
+   en cualquier ancho. El botón LISTA la vuelve a desplegar. */
+.pokedex__pantalla[data-vista='inicio'] .pokedex__lista {
+  display: none;
+}
+
 .pokedex__lista {
   display: flex;
   flex-direction: column;
@@ -194,20 +203,337 @@
   min-height: 0;
 }
 
+/* Panel HOY: fecha + hora en vivo, cumpleaños del mes y próximo cumpleaños */
 .pokedex__listaBarra {
+  flex: 0 0 auto;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
   font-family: ui-monospace, 'Courier New', monospace;
   font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #33452a;
   background: rgba(23, 25, 15, 0.09);
   border-bottom: 2px solid rgba(23, 25, 15, 0.18);
+}
+
+.pokedex__hoyFila {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pokedex__chip {
+  flex: 0 0 auto;
+  min-width: 38px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  background: rgba(23, 25, 15, 0.16);
+  color: #33452a;
+}
+
+.pokedex__chip--hoy {
+  background: #d64545;
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(214, 69, 69, 0.25);
+}
+
+.pokedex__chip--prox {
+  background: var(--verde-600);
+  color: #fff;
+}
+
+.pokedex__hoyFecha,
+.pokedex__hoyTxt {
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.pokedex__hoyTxt {
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.pokedex__hora {
+  color: var(--verde-600);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cronómetro: el renglón HOY se pinta como la pantalla de un cronómetro
+   — fondo oscuro con brillo adentro, etiquetas apagadas, dígitos grandes
+   en monoespaciados con glow y los dos puntos parpadeando */
+.pokedex__hoyFila--crono {
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  font-family: ui-monospace, 'Courier New', monospace;
+  background: linear-gradient(180deg, #171b12 0%, #0e110a 100%);
+  border: 2px solid rgba(23, 25, 15, 0.55);
+  border-radius: 10px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+
+.pokedex__hoyFila--crono .pokedex__chip--hoy {
+  /* botón lateral del cronómetro: rojo con relieve */
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  padding: 3px 7px;
+  background: radial-gradient(120% 120% at 30% 20%, #e9655b 0%, #c22a20 100%);
+  color: #fff;
+  letter-spacing: 0.14em;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.pokedex__hoyFila--crono .pokedex__hoyFecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7f9270;
+}
+
+.pokedex__hoyFila--crono .pokedex__hora {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #a7f06a;
+  text-shadow: 0 0 8px rgba(167, 240, 106, 0.5);
+}
+
+.pokedex__punto {
+  animation: pokedexTic 1s infinite;
+}
+
+@keyframes pokedexTic {
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pokedex__punto {
+    animation: none;
+  }
+}
+
+/* ---------- portada (derecha, antes de elegir a alguien) ---------- */
+
+.pokedex__inicio {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 25, 15, 0.35) transparent;
+}
+
+/* Los bloques quedan centrados en el alto de la pantalla; si el contenido
+   no entra, los márgenes auto pasan a 0 y scrollea sin cortar nada */
+.pokedex__inicioCuerpo {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Mini-calendario del mes (portada): pinta como una HOJA de calendario —
+   banda de encabezado en verde, fila de días y grilla con líneas finas.
+   Lunes primero, cumpleaños en verde (clickeables) y hoy en rojo. */
+.pokedex__cal {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 0;
+  background: #f4f8ec;
+  border: 2px solid rgba(23, 25, 15, 0.3);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(23, 25, 15, 0.2);
+}
+
+.pokedex__calCab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  background: linear-gradient(180deg, #47892f 0%, var(--verde-600) 100%);
+  color: #fff;
+  box-shadow: inset 0 -2px 0 rgba(23, 25, 15, 0.25);
+}
+
+.pokedex__calMes {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  /* nada se corta: si no entra en el renglón, el chip del mes se va a la
+     línea de abajo (el encabezado puede ocupar 2 renglones) */
+  flex: 0 0 auto;
+  font-family: ui-monospace, 'Courier New', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.pokedex__calMes b {
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.pokedex__calMes i {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.pokedex__calNav {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pokedex__calNav:hover,
+.pokedex__calNav:focus-visible {
+  background: #fff;
+  border-color: #fff;
+  color: var(--verde-600);
+}
+
+.pokedex__calDias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: rgba(23, 25, 15, 0.16);
+  border-bottom: 1px solid rgba(23, 25, 15, 0.16);
+}
+
+.pokedex__calDias span {
+  text-align: center;
+  padding: 4px 0;
+  background: #e6eed3;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #33452a;
+}
+
+.pokedex__calGrilla {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* 1px de gap + color de fondo = las líneas finas de la grilla */
+  gap: 1px;
+  background: rgba(23, 25, 15, 0.16);
+}
+
+.pokedex__calCelda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 46px;
+  padding: 3px 2px;
+  border: 0;
+  border-radius: 0;
+  background: #f7faf2;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 0.62rem;
+  color: #33452a;
+  overflow: hidden;
+}
+
+.pokedex__calCelda b {
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.pokedex__calCelda em {
+  font-style: normal;
+  font-size: 0.5rem;
+  font-weight: 700;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pokedex__calCelda.is-vacia {
+  background: #eef3e4;
+}
+
+.pokedex__calCelda:disabled {
+  cursor: default;
+}
+
+.pokedex__calCelda.is-cumple {
+  background: var(--verde-600);
+  color: #fff;
+  cursor: pointer;
+}
+
+.pokedex__calCelda.is-cumple:hover,
+.pokedex__calCelda.is-cumple:focus-visible {
+  filter: brightness(1.08);
+}
+
+/* Hoy: el número queda dentro de un círculo rojo */
+.pokedex__calCelda.is-hoy {
+  background: #fbeee9;
+}
+
+.pokedex__calCelda.is-hoy b {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #d1342a;
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(23, 25, 15, 0.35);
+}
+
+.pokedex__calCelda.is-cumple.is-hoy {
+  background: var(--verde-600);
+}
+
+.pokedex__calCelda.is-cumple.is-hoy b {
+  background: #a5211a;
 }
 
 .pokedex__items {
@@ -439,6 +765,36 @@
   max-height: 150px;
   object-fit: contain;
   filter: drop-shadow(0 10px 12px rgba(23, 25, 15, 0.28));
+}
+
+/* Pokémon sin definir: silueta negra + signo de interrogación */
+.pokedex__art.es-sombra img {
+  filter: brightness(0) saturate(0);
+  opacity: 0.85;
+}
+
+.pokedex__artSigno {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 3.2rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 8px rgba(23, 25, 15, 0.65);
+  pointer-events: none;
+}
+
+.pokedex__fichaTipo.is-desconocido {
+  background: rgba(23, 25, 15, 0.72);
+  color: #fff;
+}
+
+.pokedex__tipoDesconocido {
+  background: rgba(23, 25, 15, 0.72);
+  color: #fff;
 }
 
 .pokedex__identidad {
@@ -712,11 +1068,11 @@
 /* ---------- vista según pantalla ---------- */
 
 @media (max-width: 899px) {
+  /* En pantallas angostas se ve UNA cosa por vez:
+     inicio (portada) → lista → detalle */
+  .pokedex__pantalla[data-vista='lista'] .pokedex__detalle,
+  .pokedex__pantalla[data-vista='inicio'] .pokedex__lista,
   .pokedex__pantalla[data-vista='detalle'] .pokedex__lista {
-    display: none;
-  }
-
-  .pokedex__pantalla[data-vista='lista'] .pokedex__detalle {
     display: none;
   }
 
@@ -809,6 +1165,15 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   }
 
+  /* Portada a todo el ancho: sin columna izquierda */
+  .pokedex__pantalla[data-vista='inicio'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pokedex__pantalla[data-vista='inicio'] .pokedex__volver {
+    display: inline-flex;
+  }
+
   .pokedex__lista {
     min-height: 0;
     border-right: 2px solid rgba(23, 25, 15, 0.18);
@@ -869,5 +1234,17 @@
 
   .pokedex__controles {
     justify-content: space-between;
+  }
+
+  /* El encabezado del calendario tiene que entrar en pantallas angostas:
+     el mes se achica un poco */
+  .pokedex__calMes b {
+    font-size: 0.68rem;
+  }
+
+  /* celdas más bajas: el encabezado puede ocupar 2 renglones y la
+     portada sigue entrando en pantallas angostas */
+  .pokedex__calCelda {
+    min-height: 40px;
   }
 }

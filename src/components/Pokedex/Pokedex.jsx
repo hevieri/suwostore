@@ -1,5 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './Pokedex.css'
+
+const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+
+const dosDig = (n) => String(n).padStart(2, '0')
 
 // Colores oficiales de los tipos Pokémon
 const TIPOS = {
@@ -41,22 +45,23 @@ const MESES = {
 // Miembros de SUWO: sumá o quitá filas acá mismo
 // Si la fila trae `pokemon`/`img`/`tipos`, se usa ese Pokémon en vez del del mes.
 const MIEMBROS = [
-  { nombre: 'Hevieri', mes: 12, dia: 6, pokemon: 'Eevee', img: '/img/pokemon/eevee.png', tipos: ['Normal'] },
+  { nombre: 'Hevieri', mes: 12, dia: 6, pokemon: 'Kadabra', img: '/img/pokemon/kadabra.png', tipos: ['Psíquico'] },
   { nombre: 'Nahuel', mes: 1, dia: 5, pokemon: 'Slowpoke', img: '/img/pokemon/slowpoke.png', tipos: ['Agua', 'Psíquico'] },
-  { nombre: 'Aldana', mes: 7, dia: 21 },
-  { nombre: 'Daro', mes: 10, dia: 5 },
-  { nombre: 'Karen', mes: 11, dia: 7 },
+  // `sombra: true` → la ficha muestra una silueta (pokemon sin definir)
+  { nombre: 'Aldana', mes: 7, dia: 21, sombra: true },
+  { nombre: 'Daro', mes: 10, dia: 5, sombra: true },
+  { nombre: 'Karen', mes: 11, dia: 7, pokemon: 'Lapras', img: '/img/pokemon/lapras.png', tipos: ['Agua', 'Hielo'] },
   { nombre: 'Yisus', mes: 11, dia: 27, pokemon: 'Tauros', img: '/img/pokemon/tauros.png', tipos: ['Normal'] },
-  { nombre: 'Nieve', mes: 12, dia: 5 },
+  { nombre: 'Nieve', mes: 12, dia: 5, sombra: true },
   { nombre: 'Nico', mes: 12, dia: 11 },
   { nombre: 'Nana', mes: 12, dia: 13, pokemon: 'Sylveon', img: '/img/pokemon/sylveon.png', tipos: ['Hada'] },
-  { nombre: 'Agus F', mes: 12, dia: 26 },
+  { nombre: 'Agus F', mes: 12, dia: 26, sombra: true },
   { nombre: 'Ivan', mes: 2, dia: 28, pokemon: 'Sudowoodo', img: '/img/pokemon/sudowoodo.png', tipos: ['Roca'] },
-  { nombre: 'Gabi', mes: 1, dia: 6, pokemon: 'Snorlax', img: '/img/pokemon/snorlax.png', tipos: ['Normal'] },
+  { nombre: 'Gabi', mes: 1, dia: 6, sombra: true },
   { nombre: 'Nox', mes: 11, dia: 18 },
-  { nombre: 'Marcela', mes: 9, dia: 14 },
-  { nombre: 'Giselle', mes: 6, dia: 8 },
-  { nombre: 'Fusa', mes: 12, dia: 26 },
+  { nombre: 'Marcela', mes: 9, dia: 14, sombra: true },
+  { nombre: 'Giselle', mes: 6, dia: 8, sombra: true },
+  { nombre: 'Fusa', mes: 12, dia: 26, sombra: true },
   { nombre: 'Gusta', mes: 9, dia: 2 },
   { nombre: 'Hollow', mes: 1, dia: 14, pokemon: 'Mimikyu', img: '/img/pokemon/mimikyu.png', tipos: ['Fantasma', 'Hada'] },
   { nombre: 'Franco', mes: 10, dia: 10, pokemon: 'Blastoise', img: '/img/pokemon/blastoise.png', tipos: ['Agua'] },
@@ -78,9 +83,11 @@ function armarFichas(hoy) {
     if (prox < base) prox = fechaDeEsteAnio(m.mes, m.dia, hoy.getFullYear() + 1)
 
     const dias = Math.round((prox - base) / DIA_MS)
-    const info = m.pokemon
-      ? { ...MESES[m.mes], pokemon: m.pokemon, img: m.img, tipos: m.tipos }
-      : MESES[m.mes]
+    const info = m.sombra
+      ? { ...MESES[m.mes], sombra: true }
+      : m.pokemon
+        ? { ...MESES[m.mes], pokemon: m.pokemon, img: m.img, tipos: m.tipos }
+        : MESES[m.mes]
 
     return {
       ...m,
@@ -136,18 +143,91 @@ export default function Pokedex() {
   const hoy = useMemo(() => new Date(), [])
   const fichas = useMemo(() => armarFichas(hoy), [hoy])
 
+  // Reloj en vivo para el renglón HOY (fecha + hora)
+  const [ahora, setAhora] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setAhora(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
   const [seleccion, setSeleccion] = useState(null)
-  const [vista, setVista] = useState('lista')
+  // 'inicio' = pantalla de portada con los datos generales (antes de elegir
+  // a nadie), 'lista' = calendario, 'detalle' = ficha de una persona
+  const [vista, setVista] = useState('inicio')
 
-  const indice = Math.max(
-    0,
-    fichas.findIndex((f) => f.id === seleccion)
+  // Mes/año que se muestra el mini-calendario de la portada
+  const [cal, setCal] = useState(() => ({
+    anio: ahora.getFullYear(),
+    mes: ahora.getMonth() + 1,
+  }))
+
+  const indice = seleccion
+    ? Math.max(
+        0,
+        fichas.findIndex((f) => f.id === seleccion)
+      )
+    : -1
+  const actual = indice >= 0 ? fichas[indice] : null
+
+  // Panel HOY: fecha + hora en vivo
+  const fechaHoy = `${DIAS_CORTOS[ahora.getDay()]} ${dosDig(ahora.getDate())}/${dosDig(
+    ahora.getMonth() + 1
+  )}/${ahora.getFullYear()}`
+  const horaHoy = `${dosDig(ahora.getHours())}:${dosDig(ahora.getMinutes())}:${dosDig(
+    ahora.getSeconds()
+  )}`
+
+  // Los dos puntos de la hora van en su propio span para poder hacerlos
+  // parpadear: el renglón HOY se lee como la pantalla de un cronómetro
+  const horaCrono = (
+    <b className="pokedex__hora">
+      {horaHoy.split(':').map((p, i) => (
+        <span key={i}>
+          {i > 0 && <span className="pokedex__punto">:</span>}
+          {p}
+        </span>
+      ))}
+    </b>
   )
-  const actual = fichas[indice] ?? fichas[0]
 
-  const hoyTxt = `${String(hoy.getDate()).padStart(2, '0')}/${String(
-    hoy.getMonth() + 1
-  ).padStart(2, '0')}`
+  const proximo = fichas.find((f) => f.dias > 0) ?? fichas[0]
+  const proximoTxt = `${proximo.nombre} · ${dosDig(proximo.dia)}/${
+    dosDig(proximo.mes)
+  } · ${diasTexto(proximo.dias).toLowerCase()}`
+
+  // Mini-calendario del mes elegido en la portada:
+  // celdas de 1 a los días del mes, con el cumpleañero adentro.
+  const celdas = useMemo(() => {
+    const { anio, mes } = cal
+    const hueco = (new Date(anio, mes - 1, 1).getDay() + 6) % 7 // lunes = 0
+    const diasDelMes = new Date(anio, mes, 0).getDate()
+    const porDia = {}
+    for (const f of fichas) {
+      if (f.mes === mes) (porDia[f.dia] ??= []).push(f)
+    }
+    const arr = Array.from({ length: hueco }, (_, i) => ({ vacio: true, k: `v${i}` }))
+    for (let d = 1; d <= diasDelMes; d++) {
+      arr.push({
+        dia: d,
+        cumple: porDia[d] ?? [],
+        esHoy:
+          anio === hoy.getFullYear() &&
+          mes === hoy.getMonth() + 1 &&
+          d === hoy.getDate(),
+        k: `d${d}`,
+      })
+    }
+    while (arr.length % 7) arr.push({ vacio: true, k: `f${arr.length}` })
+    return arr
+  }, [cal, fichas, hoy])
+
+  const moverCal = (paso) => {
+    setCal(({ anio, mes }) => {
+      const i = mes - 1 + paso
+      const f = new Date(anio, i, 1)
+      return { anio: f.getFullYear(), mes: f.getMonth() + 1 }
+    })
+  }
 
   const elegir = (f) => {
     setSeleccion(f.id)
@@ -155,17 +235,21 @@ export default function Pokedex() {
   }
 
   const mover = (paso) => {
-    const i = (indice + paso + fichas.length) % fichas.length
+    // sin selección arranca desde el extremo elegido (para que el D-pad
+    // abra la primera o la última ficha en lugar de saltar una)
+    const base = seleccion ? indice : paso > 0 ? -1 : 0
+    const i = (base + paso + fichas.length) % fichas.length
     setSeleccion(fichas[i].id)
     setVista('detalle')
   }
 
-  const irAHoy = () => {
-    setSeleccion(fichas[0].id)
-    setVista('detalle')
+  // Botón HOY del aparato: lleva a la portada (pantalla de inicio)
+  const irAInicio = () => {
+    setSeleccion(null)
+    setVista('inicio')
   }
 
-  const stats = statsDe(actual.nombre)
+  const stats = actual ? statsDe(actual.nombre) : []
 
   return (
     <section className="pokedex seccion" id="pokedex">
@@ -173,9 +257,8 @@ export default function Pokedex() {
         <header className="pokedex__cabecera">
           <span className="ojo">Calendario de la comunidad</span>
           <p className="bajada">
-            Cada miembro de SUWO tiene su ficha: el Pokémon y el tipo dependen del
-            mes en el que nació. La Pokédex funciona como calendario — la ficha de
-            hoy va primero y después siguen los próximos cumpleaños.
+            Cada miembro de SUWO tiene su ficha: el Pokémon depende del mes en
+            que nació. Tocá un día del calendario para abrirlo.
           </p>
         </header>
 
@@ -197,8 +280,17 @@ export default function Pokedex() {
               {/* Listado / calendario */}
               <div className="pokedex__lista">
                 <div className="pokedex__listaBarra">
-                  <span>Calendario SUWO</span>
-                  <span>Hoy {hoyTxt}</span>
+                  <div className="pokedex__hoyFila pokedex__hoyFila--crono">
+                    <span className="pokedex__chip pokedex__chip--hoy">HOY</span>
+                    <span className="pokedex__hoyFecha">
+                      {fechaHoy}
+                      {horaCrono}
+                    </span>
+                  </div>
+                  <div className="pokedex__hoyFila">
+                    <span className="pokedex__chip pokedex__chip--prox">PRÓX</span>
+                    <span className="pokedex__hoyTxt">{proximoTxt}</span>
+                  </div>
                 </div>
 
                 <ul className="pokedex__items">
@@ -208,8 +300,8 @@ export default function Pokedex() {
                         type="button"
                         className={`pokedex__ficha ${
                           f.esHoy ? 'is-hoy' : ''
-                        } ${actual.id === f.id ? 'is-sel' : ''}`}
-                        aria-pressed={actual.id === f.id}
+                        } ${actual?.id === f.id ? 'is-sel' : ''}`}
+                        aria-pressed={actual?.id === f.id}
                         onClick={() => elegir(f)}
                       >
                         <span className="pokedex__fichaNum">
@@ -217,13 +309,19 @@ export default function Pokedex() {
                         </span>
                         <span className="pokedex__fichaNom">{f.nombre}</span>
                         <span
-                          className="pokedex__fichaTipo"
-                          style={{
-                            background: TIPOS[f.info.tipos[0]],
-                            color: textoSobre(TIPOS[f.info.tipos[0]]),
-                          }}
+                          className={`pokedex__fichaTipo ${
+                            f.info.sombra ? 'is-desconocido' : ''
+                          }`}
+                          style={
+                            f.info.sombra
+                              ? undefined
+                              : {
+                                  background: TIPOS[f.info.tipos[0]],
+                                  color: textoSobre(TIPOS[f.info.tipos[0]]),
+                                }
+                          }
                         >
-                          {f.info.tipos[0]}
+                          {f.info.sombra ? '?' : f.info.tipos[0]}
                         </span>
                         <span className="pokedex__fichaFecha">
                           {String(f.dia).padStart(2, '0')} {f.info.corto}
@@ -237,7 +335,7 @@ export default function Pokedex() {
                 </ul>
               </div>
 
-              {/* Ficha individual */}
+              {/* Portada (sin selección) o ficha individual */}
               <div className="pokedex__detalle">
                 <div className="pokedex__detalleBarra">
                   <button
@@ -248,36 +346,53 @@ export default function Pokedex() {
                     ◀ Lista
                   </button>
                   <span className="pokedex__num">
-                    N.º {String(actual.num).padStart(3, '0')}
+                    {actual
+                      ? `N.º ${String(actual.num).padStart(3, '0')}`
+                      : 'SUWODEX'}
                   </span>
-                  <span className="pokedex__vista">Ficha</span>
+                  <span className="pokedex__vista">
+                    {actual ? 'Ficha' : 'Inicio'}
+                  </span>
                 </div>
 
-                <div className="pokedex__art">
+                {actual ? (
+                  <>
+                <div
+                  className={`pokedex__art ${actual.info.sombra ? 'es-sombra' : ''}`}
+                >
                   <img
                     src={actual.info.img}
-                    alt={actual.info.pokemon}
+                    alt={actual.info.sombra ? 'Pokémon sin definir' : actual.info.pokemon}
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none'
                     }}
                   />
+                  {actual.info.sombra && (
+                    <span className="pokedex__artSigno" aria-hidden="true">
+                      ?
+                    </span>
+                  )}
                 </div>
 
                 <div className="pokedex__identidad">
                   <h3>{actual.nombre}</h3>
                   <div className="pokedex__tipos">
-                    {actual.info.tipos.map((t) => (
-                      <span
-                        key={t}
-                        style={{
-                          background: TIPOS[t],
-                          color: textoSobre(TIPOS[t]),
-                        }}
-                      >
-                        {t}
-                      </span>
-                    ))}
+                    {actual.info.sombra ? (
+                      <span className="pokedex__tipoDesconocido">???</span>
+                    ) : (
+                      actual.info.tipos.map((t) => (
+                        <span
+                          key={t}
+                          style={{
+                            background: TIPOS[t],
+                            color: textoSobre(TIPOS[t]),
+                          }}
+                        >
+                          {t}
+                        </span>
+                      ))
+                    )}
                   </div>
                 </div>
 
@@ -294,7 +409,7 @@ export default function Pokedex() {
                   </div>
                   <div>
                     <dt>Pokémon</dt>
-                    <dd>{actual.info.pokemon}</dd>
+                    <dd>{actual.info.sombra ? '???' : actual.info.pokemon}</dd>
                   </div>
                   <div>
                     <dt>Próximo cumpleaños</dt>
@@ -317,6 +432,96 @@ export default function Pokedex() {
                     </div>
                   ))}
                 </div>
+                  </>
+                ) : (
+                  <div className="pokedex__inicio">
+                    <div className="pokedex__inicioCuerpo">
+                      <div className="pokedex__hoyFila pokedex__hoyFila--crono">
+                        <span className="pokedex__chip pokedex__chip--hoy">
+                          HOY
+                        </span>
+                        <span className="pokedex__hoyFecha">
+                          {fechaHoy}
+                          {horaCrono}
+                        </span>
+                      </div>
+
+                      <div className="pokedex__cal">
+                        <div className="pokedex__calCab">
+                          <button
+                            type="button"
+                            className="pokedex__calNav"
+                            aria-label="Mes anterior"
+                            onClick={() => moverCal(-1)}
+                          >
+                            ‹
+                          </button>
+                          <span className="pokedex__calMes">
+                            <b>{MESES[cal.mes].nombre}</b>
+                            <i>{cal.anio}</i>
+                          </span>
+                          <button
+                            type="button"
+                            className="pokedex__calNav"
+                            aria-label="Mes siguiente"
+                            onClick={() => moverCal(1)}
+                          >
+                            ›
+                          </button>
+                        </div>
+
+                        <div className="pokedex__calDias" aria-hidden="true">
+                          {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => (
+                            <span key={d}>{d}</span>
+                          ))}
+                        </div>
+
+                        <div className="pokedex__calGrilla">
+                          {celdas.map((c) =>
+                            c.vacio ? (
+                              <span
+                                key={c.k}
+                                className="pokedex__calCelda is-vacia"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <button
+                                key={c.k}
+                                type="button"
+                                className={`pokedex__calCelda ${
+                                  c.cumple.length ? 'is-cumple' : ''
+                                } ${c.esHoy ? 'is-hoy' : ''}`}
+                                disabled={!c.cumple.length}
+                                title={
+                                  c.cumple.length
+                                    ? `${c.dia} · ${c.cumple
+                                        .map((f) => f.nombre)
+                                        .join(' y ')}`
+                                    : `${c.dia}`
+                                }
+                                onClick={() =>
+                                  c.cumple.length && elegir(c.cumple[0])
+                                }
+                              >
+                                <b>{c.dia}</b>
+                                {c.cumple.length > 0 && (
+                                  <em>{c.cumple.map((f) => f.nombre).join(' · ')}</em>
+                                )}
+                              </button>
+                            )
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="pokedex__hoyFila">
+                        <span className="pokedex__chip pokedex__chip--prox">
+                          PRÓX
+                        </span>
+                        <span className="pokedex__hoyTxt">{proximoTxt}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -364,15 +569,15 @@ export default function Pokedex() {
               <button
                 type="button"
                 className="pokedex__boton pokedex__boton--rojo"
-                title="Ir al cumpleaños de hoy"
-                onClick={irAHoy}
+                title="Ir a la portada"
+                onClick={irAInicio}
               >
                 HOY
               </button>
               <button
                 type="button"
                 className="pokedex__boton pokedex__boton--azul"
-                title="Volver a la lista"
+                title="Volver a la lista de cumpleaños"
                 onClick={() => setVista('lista')}
               >
                 LISTA
